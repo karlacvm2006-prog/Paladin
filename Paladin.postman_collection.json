@@ -1,0 +1,452 @@
+{
+  "info": {
+    "name": "Paladin",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5101" },
+    { "key": "token", "value": "" },
+    { "key": "refreshToken", "value": "" },
+    { "key": "tokenRecuperacion", "value": "" },
+    { "key": "personalId", "value": "" },
+    { "key": "usuarioId", "value": "" },
+    { "key": "rolId", "value": "" },
+    { "key": "permisoId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Login",
+      "item": [
+        {
+          "name": "Registrar usuario",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/prepapp/login/registro",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cedula\": \"V-25111222\",\n  \"nombres\": \"Yorman Jose\",\n  \"apellidos\": \"Perez Rodriguez\",\n  \"correo\": \"yorman.perez@unefa.edu.ve\",\n  \"telefono\": \"0414-5556677\",\n  \"direccion\": \"Av. Miranda, San Fernando de Apure\",\n  \"contraseña\": \"ClaveSegura2026\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Iniciar sesion",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/prepapp/login/iniciar-sesion",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"yorman.perez@unefa.edu.ve\",\n  \"contraseña\": \"ClaveSegura2026\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Refrescar token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/prepapp/login/refrescar-token",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Cerrar sesion",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/prepapp/login/cerrar-sesion",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Solicitar recuperacion",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/prepapp/login/recuperar-contraseña/solicitar",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"yorman.perez@unefa.edu.ve\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Restablecer contraseña",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/prepapp/login/recuperar-contraseña/restablecer",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{tokenRecuperacion}}\",\n  \"nuevaContraseña\": \"NuevaClave2026\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Personales",
+      "item": [
+        {
+          "name": "Crear personal",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/prepapp/personales/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cedula\": \"V-26333444\",\n  \"nombres\": \"Maria Alejandra\",\n  \"apellidos\": \"Silva Mendoza\",\n  \"correo\": \"maria.silva@unefa.edu.ve\",\n  \"telefono\": \"0424-7778899\",\n  \"direccion\": \"Sector Centro, San Fernando de Apure\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Obtener personales",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/prepapp/personales/"
+          }
+        },
+        {
+          "name": "Obtener personal por ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/prepapp/personales/{{personalId}}"
+          }
+        },
+        {
+          "name": "Actualizar personal",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/prepapp/personales/{{personalId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cedula\": \"V-26333444\",\n  \"nombres\": \"Maria Alejandra\",\n  \"apellidos\": \"Silva Mendoza\",\n  \"correo\": \"maria.silva@unefa.edu.ve\",\n  \"telefono\": \"0412-1112233\",\n  \"direccion\": \"Av. Carabobo, San Fernando de Apure\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Activar personal",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/prepapp/personales/{{personalId}}/activar"
+          }
+        },
+        {
+          "name": "Desactivar personal",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/prepapp/personales/{{personalId}}/desactivar"
+          }
+        },
+        {
+          "name": "Eliminar personal",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/prepapp/personales/{{personalId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Usuarios",
+      "item": [
+        {
+          "name": "Crear usuario",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/prepapp/usuarios/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"personalId\": \"{{personalId}}\",\n  \"contraseña\": \"ClaveInicial2026\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Obtener usuarios",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/prepapp/usuarios/"
+          }
+        },
+        {
+          "name": "Obtener usuario por ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/prepapp/usuarios/{{usuarioId}}"
+          }
+        },
+        {
+          "name": "Cambiar clave usuario",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/prepapp/usuarios/{{usuarioId}}/clave",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nuevaContraseña\": \"ClaveActualizada2026\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Activar usuario",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/prepapp/usuarios/{{usuarioId}}/activar"
+          }
+        },
+        {
+          "name": "Desactivar usuario",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/prepapp/usuarios/{{usuarioId}}/desactivar"
+          }
+        },
+        {
+          "name": "Rehabilitar usuario",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/prepapp/usuarios/{{usuarioId}}/rehabilitar"
+          }
+        },
+        {
+          "name": "Invalidar sesiones usuario",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/prepapp/usuarios/{{usuarioId}}/invalidar-sesiones"
+          }
+        },
+        {
+          "name": "Obtener roles de usuario",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/prepapp/usuarios/{{usuarioId}}/roles"
+          }
+        },
+        {
+          "name": "Asignar rol a usuario",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/prepapp/usuarios/{{usuarioId}}/roles",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rolId\": \"{{rolId}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Desactivar rol de usuario",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/prepapp/usuarios/{{usuarioId}}/roles/{{rolId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Roles",
+      "item": [
+        {
+          "name": "Crear rol",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/prepapp/roles/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"SUPERVISOR\",\n  \"descripcion\": \"Supervisa asistencias y guardias\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Obtener roles",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/prepapp/roles/"
+          }
+        },
+        {
+          "name": "Obtener rol por ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/prepapp/roles/{{rolId}}"
+          }
+        },
+        {
+          "name": "Actualizar rol",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/prepapp/roles/{{rolId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"SUPERVISOR\",\n  \"descripcion\": \"Supervisa guardias de preparadores\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Activar rol",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/prepapp/roles/{{rolId}}/activar"
+          }
+        },
+        {
+          "name": "Desactivar rol",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/prepapp/roles/{{rolId}}/desactivar"
+          }
+        },
+        {
+          "name": "Obtener permisos de rol",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/prepapp/roles/{{rolId}}/permisos"
+          }
+        },
+        {
+          "name": "Asignar permiso a rol",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/prepapp/roles/{{rolId}}/permisos",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"permisoId\": \"{{permisoId}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Desactivar permiso de rol",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/prepapp/roles/{{rolId}}/permisos/{{permisoId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Permisos",
+      "item": [
+        {
+          "name": "Crear permiso",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/prepapp/permisos/",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"etiqueta\": \"Gestionar asistencias\",\n  \"codigo\": \"asistencias.gestionar\",\n  \"descripcion\": \"Permite registrar y validar asistencias\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Obtener permisos",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/prepapp/permisos/"
+          }
+        },
+        {
+          "name": "Obtener permiso por ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/prepapp/permisos/{{permisoId}}"
+          }
+        },
+        {
+          "name": "Actualizar permiso",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/prepapp/permisos/{{permisoId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"etiqueta\": \"Gestionar asistencias\",\n  \"codigo\": \"asistencias.gestionar\",\n  \"descripcion\": \"Permite administrar asistencias y justificativos\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Activar permiso",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/prepapp/permisos/{{permisoId}}/activar"
+          }
+        },
+        {
+          "name": "Desactivar permiso",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/prepapp/permisos/{{permisoId}}/desactivar"
+          }
+        }
+      ]
+    }
+  ]
+}

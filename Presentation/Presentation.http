@@ -1,0 +1,267 @@
+@Presentation_HostAddress = http://localhost:5101
+@token =
+@refreshToken =
+@tokenRecuperacion =
+@personalId =
+@usuarioId =
+@rolId =
+@permisoId =
+
+GET {{Presentation_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+POST {{Presentation_HostAddress}}/prepapp/login/registro
+Content-Type: application/json
+
+{
+  "cedula": "V-25111222",
+  "nombres": "Yorman José",
+  "apellidos": "Pérez Rodríguez",
+  "correo": "yorman.perez@unefa.edu.ve",
+  "telefono": "0414-5556677",
+  "direccion": "Av. Miranda, San Fernando de Apure",
+  "contraseña": "ClaveSegura2026"
+}
+
+###
+POST {{Presentation_HostAddress}}/prepapp/login/iniciar-sesion
+Content-Type: application/json
+
+{
+  "correo": "yorman.perez@unefa.edu.ve",
+  "contraseña": "ClaveSegura2026"
+}
+
+###
+POST {{Presentation_HostAddress}}/prepapp/login/refrescar-token
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+###
+POST {{Presentation_HostAddress}}/prepapp/login/cerrar-sesion
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+###
+POST {{Presentation_HostAddress}}/prepapp/login/recuperar-contraseña/solicitar
+Content-Type: application/json
+
+{
+  "correo": "yorman.perez@unefa.edu.ve"
+}
+
+###
+POST {{Presentation_HostAddress}}/prepapp/login/recuperar-contraseña/restablecer
+Content-Type: application/json
+
+{
+  "token": "{{tokenRecuperacion}}",
+  "nuevaContraseña": "NuevaClave2026"
+}
+
+###
+POST {{Presentation_HostAddress}}/prepapp/personales/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "cedula": "V-26333444",
+  "nombres": "María Alejandra",
+  "apellidos": "Silva Mendoza",
+  "correo": "maria.silva@unefa.edu.ve",
+  "telefono": "0424-7778899",
+  "direccion": "Sector Centro, San Fernando de Apure"
+}
+
+###
+GET {{Presentation_HostAddress}}/prepapp/personales/
+Authorization: Bearer {{token}}
+
+###
+GET {{Presentation_HostAddress}}/prepapp/personales/{{personalId}}
+Authorization: Bearer {{token}}
+
+###
+PUT {{Presentation_HostAddress}}/prepapp/personales/{{personalId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "cedula": "V-26333444",
+  "nombres": "María Alejandra",
+  "apellidos": "Silva Mendoza",
+  "correo": "maria.silva@unefa.edu.ve",
+  "telefono": "0412-1112233",
+  "direccion": "Av. Carabobo, San Fernando de Apure"
+}
+
+###
+PATCH {{Presentation_HostAddress}}/prepapp/personales/{{personalId}}/desactivar
+Authorization: Bearer {{token}}
+
+###
+PATCH {{Presentation_HostAddress}}/prepapp/personales/{{personalId}}/activar
+Authorization: Bearer {{token}}
+
+###
+DELETE {{Presentation_HostAddress}}/prepapp/personales/{{personalId}}
+Authorization: Bearer {{token}}
+
+###
+POST {{Presentation_HostAddress}}/prepapp/usuarios/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "personalId": "{{personalId}}",
+  "contraseña": "ClaveInicial2026"
+}
+
+###
+GET {{Presentation_HostAddress}}/prepapp/usuarios/
+Authorization: Bearer {{token}}
+
+###
+GET {{Presentation_HostAddress}}/prepapp/usuarios/{{usuarioId}}
+Authorization: Bearer {{token}}
+
+###
+PUT {{Presentation_HostAddress}}/prepapp/usuarios/{{usuarioId}}/clave
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nuevaContraseña": "ClaveActualizada2026"
+}
+
+###
+PATCH {{Presentation_HostAddress}}/prepapp/usuarios/{{usuarioId}}/desactivar
+Authorization: Bearer {{token}}
+
+###
+PATCH {{Presentation_HostAddress}}/prepapp/usuarios/{{usuarioId}}/activar
+Authorization: Bearer {{token}}
+
+###
+PATCH {{Presentation_HostAddress}}/prepapp/usuarios/{{usuarioId}}/rehabilitar
+Authorization: Bearer {{token}}
+
+###
+POST {{Presentation_HostAddress}}/prepapp/usuarios/{{usuarioId}}/invalidar-sesiones
+Authorization: Bearer {{token}}
+
+###
+GET {{Presentation_HostAddress}}/prepapp/usuarios/{{usuarioId}}/roles
+Authorization: Bearer {{token}}
+
+###
+POST {{Presentation_HostAddress}}/prepapp/usuarios/{{usuarioId}}/roles
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "rolId": "{{rolId}}"
+}
+
+###
+DELETE {{Presentation_HostAddress}}/prepapp/usuarios/{{usuarioId}}/roles/{{rolId}}
+Authorization: Bearer {{token}}
+
+###
+POST {{Presentation_HostAddress}}/prepapp/roles/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "SUPERVISOR",
+  "descripcion": "Supervisa asistencias y guardias"
+}
+
+###
+GET {{Presentation_HostAddress}}/prepapp/roles/
+Authorization: Bearer {{token}}
+
+###
+GET {{Presentation_HostAddress}}/prepapp/roles/{{rolId}}
+Authorization: Bearer {{token}}
+
+###
+PUT {{Presentation_HostAddress}}/prepapp/roles/{{rolId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "SUPERVISOR",
+  "descripcion": "Supervisa guardias de preparadores"
+}
+
+###
+PATCH {{Presentation_HostAddress}}/prepapp/roles/{{rolId}}/desactivar
+Authorization: Bearer {{token}}
+
+###
+PATCH {{Presentation_HostAddress}}/prepapp/roles/{{rolId}}/activar
+Authorization: Bearer {{token}}
+
+###
+GET {{Presentation_HostAddress}}/prepapp/roles/{{rolId}}/permisos
+Authorization: Bearer {{token}}
+
+###
+POST {{Presentation_HostAddress}}/prepapp/roles/{{rolId}}/permisos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "permisoId": "{{permisoId}}"
+}
+
+###
+DELETE {{Presentation_HostAddress}}/prepapp/roles/{{rolId}}/permisos/{{permisoId}}
+Authorization: Bearer {{token}}
+
+###
+POST {{Presentation_HostAddress}}/prepapp/permisos/
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "etiqueta": "Gestionar asistencias",
+  "codigo": "asistencias.gestionar",
+  "descripcion": "Permite registrar y validar asistencias"
+}
+
+###
+GET {{Presentation_HostAddress}}/prepapp/permisos/
+Authorization: Bearer {{token}}
+
+###
+GET {{Presentation_HostAddress}}/prepapp/permisos/{{permisoId}}
+Authorization: Bearer {{token}}
+
+###
+PUT {{Presentation_HostAddress}}/prepapp/permisos/{{permisoId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "etiqueta": "Gestionar asistencias",
+  "codigo": "asistencias.gestionar",
+  "descripcion": "Permite administrar asistencias y justificativos"
+}
+
+###
+PATCH {{Presentation_HostAddress}}/prepapp/permisos/{{permisoId}}/desactivar
+Authorization: Bearer {{token}}
+
+###
+PATCH {{Presentation_HostAddress}}/prepapp/permisos/{{permisoId}}/activar
+Authorization: Bearer {{token}}
