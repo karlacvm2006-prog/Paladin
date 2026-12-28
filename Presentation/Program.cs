@@ -81,8 +81,9 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-    await InicializadorAutenticacion.InicializarAsync(app.Services, app.Configuration);
 }
+
+await InicializadorAutenticacion.InicializarAsync(app.Services, app.Configuration);
 
 app.UseExceptionHandler();
 app.UseAuthentication();
