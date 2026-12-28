@@ -58,6 +58,11 @@ public class UsuarioRepository : IUsuarioRepository
             .FirstOrDefaultAsync(u => u.Id == id, ct);
     }
 
+    public async Task Recargar(Usuario usuario, CancellationToken ct = default)
+    {
+        await _context.Entry(usuario).ReloadAsync(ct);
+    }
+
     public void Actualizar(Usuario usuario)
     {
         _context.Usuarios.Update(usuario);

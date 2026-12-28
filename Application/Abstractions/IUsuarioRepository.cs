@@ -9,5 +9,6 @@ public interface IUsuarioRepository
     Task<Usuario?> ObtenerPorId(Guid id, CancellationToken ct = default);
     Task<Usuario?> ObtenerPorCorreoConDatos(string correo, CancellationToken ct = default);
     Task<Usuario?> ObtenerPorIdConDatos(Guid id, CancellationToken ct = default);
+    Task Recargar(Usuario usuario, CancellationToken ct = default);
     void Actualizar(Usuario usuario);
 }
