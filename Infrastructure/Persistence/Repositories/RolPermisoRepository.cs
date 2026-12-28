@@ -22,6 +22,7 @@ public class RolPermisoRepository : IRolPermisoRepository
     public async Task<RolPermiso?> ObtenerPorIds(Guid rolId, Guid permisoId, CancellationToken ct = default)
     {
         return await _context.RolesPermisos
+            .Include(rp => rp.Rol)
             .FirstOrDefaultAsync(rp => rp.RolId == rolId && rp.PermisoId == permisoId, ct);
     }
 

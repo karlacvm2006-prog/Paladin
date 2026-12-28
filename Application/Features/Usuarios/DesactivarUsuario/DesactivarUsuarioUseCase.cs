@@ -24,6 +24,9 @@ public class DesactivarUsuarioUseCase
         var usuario = await _usuarioRepository.ObtenerPorId(id, ct)
             ?? throw new UsuarioNoEncontradoException(id);
 
+        if (!await _usuarioRepository.HayOtroAdministrador(usuario.PersonalId, ct))
+            throw new ConflictoException("Es el único administrador activo. Asigna otro antes de continuar.");
+
         usuario.Desactivar();
         _usuarioRepository.Actualizar(usuario);
         await _refreshTokenRepository.RevocarTokensActivosDeUsuario(usuario.Id, DateTime.UtcNow, ct);

@@ -19,6 +19,9 @@ public class DesactivarPermisoUseCase
         var permiso = await _permisoRepository.ObtenerPorId(id, ct)
             ?? throw new PermisoNoEncontradoException(id);
 
+        if (permiso.Codigo == "permisos.gestionar")
+            throw new ConflictoException("Este permiso no se puede desactivar.");
+
         permiso.Desactivar();
         _permisoRepository.Actualizar(permiso);
         await _unitOfWork.SaveChangesAsync(ct);

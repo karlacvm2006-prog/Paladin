@@ -1,5 +1,6 @@
 using Application.Abstractions;
 using Application.Exceptions;
+using Domain.Entities;
 
 namespace Application.Features.Roles.DesactivarPermisoRol;
 
@@ -18,6 +19,9 @@ public class DesactivarPermisoRolUseCase
     {
         var asignacion = await _rolPermisoRepository.ObtenerPorIds(rolId, permisoId, ct)
             ?? throw new AsignacionNoEncontradaException("La asignación entre rol y permiso no existe.");
+
+        if (asignacion.Rol.Nombre == Rol.Administrador)
+            throw new ConflictoException("No se le pueden quitar permisos al rol de administrador.");
 
         asignacion.Desactivar();
         _rolPermisoRepository.Actualizar(asignacion);
