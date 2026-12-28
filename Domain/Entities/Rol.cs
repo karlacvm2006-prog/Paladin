@@ -4,6 +4,7 @@ namespace Domain.Entities;
 
 public sealed class Rol
 {
+    public const string Administrador = "ADMINISTRADOR";
     public const int LongitudMaximaNombre = 150;
     public const int LongitudMaximaDescripcion = 200;
 
@@ -40,6 +41,9 @@ public sealed class Rol
     {
         var (nombreLimpio, descripcionLimpia) = Validar(nombre, descripcion);
 
+        if (Nombre == Administrador && nombreLimpio.ToUpperInvariant() != Administrador)
+            throw new DomainException("El rol de administrador no puede cambiar de nombre.");
+
         Nombre = nombreLimpio.ToUpperInvariant();
         Descripcion = descripcionLimpia;
         FechaActualizacion = DateTime.UtcNow;
@@ -56,6 +60,9 @@ public sealed class Rol
 
     public void Desactivar()
     {
+        if (Nombre == Administrador)
+            throw new DomainException("El rol de administrador no se puede desactivar.");
+
         if (!Activo)
             return;
 

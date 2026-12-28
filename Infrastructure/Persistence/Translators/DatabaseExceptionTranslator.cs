@@ -13,6 +13,9 @@ public static class DatabaseExceptionTranslator
 
     public static void Traducir(DbUpdateException ex)
     {
+        if (ex is DbUpdateConcurrencyException)
+            throw new ConflictoException("Otra petición cambió este registro; reintente la operación.");
+
         if (ex.InnerException is not MySqlException mariadb)
             return;
 

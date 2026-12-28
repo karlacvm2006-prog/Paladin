@@ -61,14 +61,7 @@ public class RefrescarTokenUseCase
             .Distinct()
             .ToList();
 
-        var permisos = rolesActivos
-            .SelectMany(r => r.PermisosRoles)
-            .Where(rp => rp.Activo && rp.Permiso.Activo)
-            .Select(rp => rp.Permiso.Codigo)
-            .Distinct()
-            .ToList();
-
-        var (nuevoAccess, expiraAccess) = _generadorTokens.GenerarAccessToken(usuario, roles, permisos);
+        var (nuevoAccess, expiraAccess) = _generadorTokens.GenerarAccessToken(usuario, roles);
         var (nuevoPlano, nuevoHash, expiraRefresh) = _generadorTokens.GenerarRefreshToken();
 
         tokenActual.MarcarReemplazado(nuevoHash);
@@ -76,7 +69,15 @@ public class RefrescarTokenUseCase
 
         var nuevoRefresh = RefreshToken.Crear(usuario.Id, nuevoHash, expiraRefresh);
         _refreshTokenRepository.Agregar(nuevoRefresh);
-        await _unitOfWork.SaveChangesAsync(ct);
+
+        try
+        {
+            await _unitOfWork.SaveChangesAsync(ct);
+        }
+        catch (ConflictoException)
+        {
+            throw new TokenInvalidoException();
+        }
 
         return new RefrescarTokenResponse(
             usuario.Id,

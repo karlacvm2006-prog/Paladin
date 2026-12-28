@@ -34,8 +34,8 @@ public class RegistrarUsuarioUseCase
 
     public async Task<RegistrarUsuarioResponse> Ejecutar(RegistrarUsuarioRequest request, CancellationToken ct = default)
     {
-        if (string.IsNullOrWhiteSpace(request.Contraseña) || request.Contraseña.Length < 6)
-            throw new DomainException("La contraseña debe tener al menos 6 caracteres.");
+        if (string.IsNullOrWhiteSpace(request.Contraseña) || request.Contraseña.Length < 8)
+            throw new DomainException("La contraseña debe tener al menos 8 caracteres.");
 
         var rolDefecto = await _rolRepository.ObtenerPorNombre(RolPorDefecto, ct)
             ?? throw new RolNoEncontradoException(RolPorDefecto);

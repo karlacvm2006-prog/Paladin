@@ -22,6 +22,8 @@ public class UsuarioRolRepository : IUsuarioRolRepository
     public async Task<UsuarioRol?> ObtenerPorIds(Guid usuarioId, Guid rolId, CancellationToken ct = default)
     {
         return await _context.UsuariosRoles
+            .Include(ur => ur.Usuario)
+            .Include(ur => ur.Rol)
             .FirstOrDefaultAsync(ur => ur.UsuarioId == usuarioId && ur.RolId == rolId, ct);
     }
 

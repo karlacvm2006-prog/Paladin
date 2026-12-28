@@ -35,7 +35,7 @@ public class TokenRecuperacionRepository : ITokenRecuperacionRepository
     public async Task InvalidarTokensActivosDeUsuario(Guid usuarioId, DateTime ahora, CancellationToken ct = default)
     {
         var activos = await _context.TokensRecuperacion
-            .Where(tr => tr.UsuarioId == usuarioId && tr.UsadoEn == null)
+            .Where(tr => tr.UsuarioId == usuarioId && tr.UsadoEn == null && tr.ExpiraEn > ahora)
             .ToListAsync(ct);
 
         foreach (var token in activos)

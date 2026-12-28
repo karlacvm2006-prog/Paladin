@@ -27,9 +27,11 @@ public sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<Refresh
         builder.Property(rt => rt.CreadoEn)
             .IsRequired();
 
-        builder.Property(rt => rt.RevocadoEn);
+        builder.Property(rt => rt.RevocadoEn)
+            .IsConcurrencyToken();
 
         builder.Property(rt => rt.ReemplazadoPorHash)
-            .HasMaxLength(RefreshToken.LongitudTokenHash);
+            .HasMaxLength(RefreshToken.LongitudTokenHash)
+            .IsConcurrencyToken();
     }
 }

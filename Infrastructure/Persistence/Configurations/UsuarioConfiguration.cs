@@ -23,7 +23,8 @@ public sealed class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
             .IsRequired();
 
         builder.Property(u => u.IntentosFallidos)
-            .IsRequired();
+            .IsRequired()
+            .IsConcurrencyToken();
 
         builder.Property(u => u.BloqueadoHasta);
 

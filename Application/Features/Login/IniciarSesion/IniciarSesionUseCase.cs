@@ -30,12 +30,25 @@ public class IniciarSesionUseCase
     public async Task<IniciarSesionResponse> Ejecutar(IniciarSesionRequest request, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(request.Correo) || string.IsNullOrWhiteSpace(request.Contraseña))
-            throw new DomainException("El correo y la contraseña son obligatorios.");
+            throw new DomainException("El correo o la cédula y la contraseña son obligatorios.");
 
         var ahora = DateTime.UtcNow;
 
-        var usuario = await _usuarioRepository.ObtenerPorCorreoConDatos(request.Correo, ct)
-            ?? throw new CredencialesInvalidasException();
+        var usuario = request.Correo.Contains('@')
+            ? await _usuarioRepository.ObtenerPorCorreoConDatos(request.Correo, ct)
+            : await _usuarioRepository.ObtenerPorCedulaConDatos(Personal.NormalizarCedula(request.Correo), ct);
+
+        if (usuario is null)
+            throw new CredencialesInvalidasException();
+
+        if (usuario.EstaBloqueado(ahora))
+            throw new CredencialesInvalidasException();
+
+        if (!_claveHasher.Verificar(request.Contraseña, usuario.ClaveHash))
+        {
+            await RegistrarAcceso(usuario, false, ahora, ct);
+            throw new CredencialesInvalidasException();
+        }
 
         if (!usuario.Activo)
             throw new CuentaInhabilitadaException("La cuenta de usuario se encuentra inactiva.");
@@ -46,20 +59,7 @@ public class IniciarSesionUseCase
         if (usuario.InhabilitadoPorFaltas)
             throw new CuentaInhabilitadaException("La cuenta se encuentra inhabilitada por acumulación de faltas.");
 
-        if (usuario.EstaBloqueado(ahora))
-            throw new CuentaInhabilitadaException("La cuenta está bloqueada temporalmente por intentos fallidos.");
-
-        var claveValida = _claveHasher.Verificar(request.Contraseña, usuario.ClaveHash);
-        if (!claveValida)
-        {
-            usuario.RegistrarIntentoFallido(ahora);
-            _usuarioRepository.Actualizar(usuario);
-            await _unitOfWork.SaveChangesAsync(ct);
-            throw new CredencialesInvalidasException();
-        }
-
-        usuario.RegistrarAccesoExitoso(ahora);
-        _usuarioRepository.Actualizar(usuario);
+        await RegistrarAcceso(usuario, true, ahora, ct);
 
         var rolesActivos = usuario.Roles
             .Where(ur => ur.Activo && ur.Rol.Activo)
@@ -78,7 +78,7 @@ public class IniciarSesionUseCase
             .Distinct()
             .ToList();
 
-        var (accessToken, expiraAccess) = _generadorTokens.GenerarAccessToken(usuario, roles, permisos);
+        var (accessToken, expiraAccess) = _generadorTokens.GenerarAccessToken(usuario, roles);
         var (refreshTokenPlano, refreshTokenHash, expiraRefresh) = _generadorTokens.GenerarRefreshToken();
 
         var refreshEntidad = RefreshToken.Crear(usuario.Id, refreshTokenHash, expiraRefresh);
@@ -98,5 +98,28 @@ public class IniciarSesionUseCase
             refreshTokenPlano,
             expiraRefresh
         );
+    }
+
+    private async Task RegistrarAcceso(Usuario usuario, bool claveValida, DateTime ahora, CancellationToken ct)
+    {
+        while (!usuario.EstaBloqueado(ahora))
+        {
+            if (claveValida)
+                usuario.RegistrarAccesoExitoso(ahora);
+            else
+                usuario.RegistrarIntentoFallido(ahora);
+
+            try
+            {
+                await _unitOfWork.SaveChangesAsync(ct);
+                return;
+            }
+            catch (ConflictoException)
+            {
+                await _usuarioRepository.Recargar(usuario, ct);
+            }
+        }
+
+        throw new CredencialesInvalidasException();
     }
 }

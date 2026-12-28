@@ -60,7 +60,18 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 var usuario = await repo.ObtenerPorIdConDatos(usuarioId, context.HttpContext.RequestAborted);
 
                 if (usuario is null || !usuario.Activo || !usuario.Personal.Activo || usuario.InhabilitadoPorFaltas || usuario.VersionToken != versionToken)
+                {
                     context.Fail("La sesión fue invalidada o el usuario se encuentra inactivo.");
+                    return;
+                }
+
+                var permisos = usuario.Roles
+                    .Where(ur => ur.Activo && ur.Rol.Activo)
+                    .SelectMany(ur => ur.Rol.PermisosRoles)
+                    .Where(rp => rp.Activo && rp.Permiso.Activo)
+                    .Select(rp => new Claim("permiso", rp.Permiso.Codigo));
+
+                context.Principal!.AddIdentity(new ClaimsIdentity(permisos));
             }
         };
     });
@@ -81,8 +92,9 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-    await InicializadorAutenticacion.InicializarAsync(app.Services, app.Configuration);
 }
+
+await InicializadorAutenticacion.InicializarAsync(app.Services, app.Configuration);
 
 app.UseExceptionHandler();
 app.UseAuthentication();
