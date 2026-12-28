@@ -78,7 +78,7 @@ public class IniciarSesionUseCase
             .Distinct()
             .ToList();
 
-        var (accessToken, expiraAccess) = _generadorTokens.GenerarAccessToken(usuario, roles, permisos);
+        var (accessToken, expiraAccess) = _generadorTokens.GenerarAccessToken(usuario, roles);
         var (refreshTokenPlano, refreshTokenHash, expiraRefresh) = _generadorTokens.GenerarRefreshToken();
 
         var refreshEntidad = RefreshToken.Crear(usuario.Id, refreshTokenHash, expiraRefresh);

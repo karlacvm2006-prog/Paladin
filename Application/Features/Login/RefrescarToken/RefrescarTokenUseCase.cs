@@ -61,14 +61,7 @@ public class RefrescarTokenUseCase
             .Distinct()
             .ToList();
 
-        var permisos = rolesActivos
-            .SelectMany(r => r.PermisosRoles)
-            .Where(rp => rp.Activo && rp.Permiso.Activo)
-            .Select(rp => rp.Permiso.Codigo)
-            .Distinct()
-            .ToList();
-
-        var (nuevoAccess, expiraAccess) = _generadorTokens.GenerarAccessToken(usuario, roles, permisos);
+        var (nuevoAccess, expiraAccess) = _generadorTokens.GenerarAccessToken(usuario, roles);
         var (nuevoPlano, nuevoHash, expiraRefresh) = _generadorTokens.GenerarRefreshToken();
 
         tokenActual.MarcarReemplazado(nuevoHash);

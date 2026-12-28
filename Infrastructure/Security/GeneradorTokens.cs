@@ -27,7 +27,7 @@ public class GeneradorTokens : IGeneradorTokens
         _audiencia = configuration["Jwt:Audiencia"] ?? "PrepappClientes";
     }
 
-    public (string Token, DateTime ExpiraEn) GenerarAccessToken(Usuario usuario, List<string> roles, List<string> permisos)
+    public (string Token, DateTime ExpiraEn) GenerarAccessToken(Usuario usuario, List<string> roles)
     {
         var expiraEn = DateTime.UtcNow.AddMinutes(60);
         var claims = new List<Claim>
@@ -39,9 +39,6 @@ public class GeneradorTokens : IGeneradorTokens
 
         foreach (var rol in roles)
             claims.Add(new Claim(ClaimTypes.Role, rol));
-
-        foreach (var permiso in permisos)
-            claims.Add(new Claim("permiso", permiso));
 
         var clave = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_claveSecreta));
         var credenciales = new SigningCredentials(clave, SecurityAlgorithms.HmacSha256);
