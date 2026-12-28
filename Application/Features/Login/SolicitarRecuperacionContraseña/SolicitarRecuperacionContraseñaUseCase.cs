@@ -34,20 +34,20 @@ public class SolicitarRecuperacionContraseñaUseCase
         var correoNormalizado = Personal.NormalizarCorreo(request.Correo);
 
         var usuario = await _usuarioRepository.ObtenerPorCorreoConDatos(correoNormalizado, ct);
+        var (tokenPlano, tokenHash, expiraEn) = _generadorTokens.GenerarTokenRecuperacion();
 
         if (usuario is null || !usuario.Activo || !usuario.Personal.Activo || usuario.InhabilitadoPorFaltas)
         {
             return new SolicitarRecuperacionContraseñaResponse(
                 MensajeGenerico,
                 string.Empty,
-                DateTime.UtcNow
+                expiraEn
             );
         }
 
         var ahora = DateTime.UtcNow;
         await _tokenRecuperacionRepository.InvalidarTokensActivosDeUsuario(usuario.Id, ahora, ct);
 
-        var (tokenPlano, tokenHash, expiraEn) = _generadorTokens.GenerarTokenRecuperacion();
         var entidadToken = TokenRecuperacion.Crear(usuario.Id, tokenHash, expiraEn);
 
         _tokenRecuperacionRepository.Agregar(entidadToken);
