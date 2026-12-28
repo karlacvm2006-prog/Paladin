@@ -69,7 +69,15 @@ public class RefrescarTokenUseCase
 
         var nuevoRefresh = RefreshToken.Crear(usuario.Id, nuevoHash, expiraRefresh);
         _refreshTokenRepository.Agregar(nuevoRefresh);
-        await _unitOfWork.SaveChangesAsync(ct);
+
+        try
+        {
+            await _unitOfWork.SaveChangesAsync(ct);
+        }
+        catch (ConflictoException)
+        {
+            throw new TokenInvalidoException();
+        }
 
         return new RefrescarTokenResponse(
             usuario.Id,
