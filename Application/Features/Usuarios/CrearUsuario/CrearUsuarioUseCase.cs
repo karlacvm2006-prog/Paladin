@@ -35,6 +35,9 @@ public class CrearUsuarioUseCase
         _ = await _personalRepository.ObtenerPorId(request.PersonalId, ct)
             ?? throw new PersonalNoEncontradoException(request.PersonalId);
 
+        if (await _usuarioRepository.TieneCuenta(request.PersonalId, ct))
+            throw new ConflictoException("Esta persona ya tiene una cuenta.");
+
         var hash = _claveHasher.Hash(request.Contraseña);
         var usuario = Usuario.Crear(request.PersonalId, hash);
         _usuarioRepository.Agregar(usuario);

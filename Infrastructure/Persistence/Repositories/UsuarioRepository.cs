@@ -58,6 +58,11 @@ public class UsuarioRepository : IUsuarioRepository
             .FirstOrDefaultAsync(u => u.Id == id, ct);
     }
 
+    public async Task<bool> TieneCuenta(Guid personalId, CancellationToken ct = default)
+    {
+        return await _context.Usuarios.AnyAsync(u => u.PersonalId == personalId, ct);
+    }
+
     public async Task<bool> HayOtroAdministrador(Guid personalId, CancellationToken ct = default)
     {
         return await _context.Usuarios.AnyAsync(u => u.PersonalId != personalId
