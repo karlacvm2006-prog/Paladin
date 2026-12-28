@@ -17,6 +17,8 @@ public class ApplicationDbContext : DbContext
     public DbSet<Permiso> Permisos => Set<Permiso>();
     public DbSet<UsuarioRol> UsuariosRoles => Set<UsuarioRol>();
     public DbSet<RolPermiso> RolesPermisos => Set<RolPermiso>();
+    public DbSet<Aviso> Avisos => Set<Aviso>();
+    public DbSet<LecturaAviso> LecturasAvisos => Set<LecturaAviso>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

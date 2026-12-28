@@ -39,6 +39,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IRolPermisoRepository, RolPermisoRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         services.AddScoped<ITokenRecuperacionRepository, TokenRecuperacionRepository>();
+        services.AddScoped<IAvisoRepository, AvisoRepository>();
+        services.AddScoped<ILecturaAvisoRepository, LecturaAvisoRepository>();
 
         services.AddScoped<IGeneradorTokens, GeneradorTokens>();
         services.AddScoped<IClaveHasher, ClaveHasher>();
