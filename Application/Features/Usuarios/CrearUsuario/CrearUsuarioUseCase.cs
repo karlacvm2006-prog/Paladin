@@ -29,8 +29,8 @@ public class CrearUsuarioUseCase
         if (request.PersonalId == Guid.Empty)
             throw new DomainException("El ID del personal es obligatorio.");
 
-        if (string.IsNullOrWhiteSpace(request.Contraseña) || request.Contraseña.Length < 6)
-            throw new DomainException("La contraseña debe tener al menos 6 caracteres.");
+        if (string.IsNullOrWhiteSpace(request.Contraseña) || request.Contraseña.Length < 8)
+            throw new DomainException("La contraseña debe tener al menos 8 caracteres.");
 
         _ = await _personalRepository.ObtenerPorId(request.PersonalId, ct)
             ?? throw new PersonalNoEncontradoException(request.PersonalId);

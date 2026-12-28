@@ -36,8 +36,8 @@ public class RestablecerContraseñaUseCase
         if (string.IsNullOrWhiteSpace(request.Token))
             throw new DomainException("El token de recuperación es obligatorio.");
 
-        if (string.IsNullOrWhiteSpace(request.NuevaContraseña) || request.NuevaContraseña.Length < 6)
-            throw new DomainException("La nueva contraseña debe tener al menos 6 caracteres.");
+        if (string.IsNullOrWhiteSpace(request.NuevaContraseña) || request.NuevaContraseña.Length < 8)
+            throw new DomainException("La nueva contraseña debe tener al menos 8 caracteres.");
 
         var ahora = DateTime.UtcNow;
         var tokenHash = _generadorTokens.HashearToken(request.Token);

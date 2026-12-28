@@ -25,8 +25,8 @@ public class CambiarClaveUsuarioUseCase
 
     public async Task Ejecutar(Guid id, CambiarClaveUsuarioRequest request, CancellationToken ct = default)
     {
-        if (string.IsNullOrWhiteSpace(request.NuevaContraseña) || request.NuevaContraseña.Length < 6)
-            throw new DomainException("La nueva contraseña debe tener al menos 6 caracteres.");
+        if (string.IsNullOrWhiteSpace(request.NuevaContraseña) || request.NuevaContraseña.Length < 8)
+            throw new DomainException("La nueva contraseña debe tener al menos 8 caracteres.");
 
         var usuario = await _usuarioRepository.ObtenerPorId(id, ct)
             ?? throw new UsuarioNoEncontradoException(id);
