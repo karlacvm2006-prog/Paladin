@@ -1,4 +1,5 @@
 ﻿using System.Net.Mail;
+using System.Text.RegularExpressions;
 using Domain.Exceptions;
 
 namespace Domain.Entities;
@@ -57,6 +58,20 @@ public sealed class Personal
         return correoLimpio;
     }
 
+    public static string NormalizarCedula(string cedula)
+    {
+        if (string.IsNullOrWhiteSpace(cedula))
+            throw new DomainException("La cédula es obligatoria.");
+
+        var limpia = cedula.ToUpperInvariant().Replace(".", "").Replace("-", "").Replace(" ", "");
+        var partes = Regex.Match(limpia, "^([VE]?)0*([1-9][0-9]{6,7})$");
+        if (!partes.Success)
+            throw new DomainException("La cédula debe tener 7 u 8 números. Por ejemplo: V-12345678.");
+
+        var tipo = partes.Groups[1].Length == 0 ? "V" : partes.Groups[1].Value;
+        return $"{tipo}-{partes.Groups[2].Value}";
+    }
+
     public static Personal Crear(
         string cedula,
         string nombres,
@@ -65,9 +80,9 @@ public sealed class Personal
         string? telefono,
         string? direccion)
     {
-        Validar(cedula, nombres, apellidos, correo, telefono, direccion);
+        Validar(nombres, apellidos, correo, telefono, direccion);
 
-        var cedulaLimpia = cedula.Trim();
+        var cedulaLimpia = NormalizarCedula(cedula);
         var nombresLimpios = nombres.Trim();
         var apellidosLimpios = apellidos.Trim();
         var correoLimpio = correo.Trim();
@@ -94,11 +109,11 @@ public sealed class Personal
         string? telefono,
         string? direccion)
     {
-        Validar(cedula, nombres, apellidos, correo, telefono, direccion);
+        Validar(nombres, apellidos, correo, telefono, direccion);
 
         var correoLimpio = correo.Trim();
 
-        Cedula = cedula.Trim();
+        Cedula = NormalizarCedula(cedula);
         Nombres = nombres.Trim();
         Apellidos = apellidos.Trim();
         Correo = correoLimpio.ToLowerInvariant();
@@ -137,19 +152,12 @@ public sealed class Personal
     }
 
     private static void Validar(
-        string cedula,
         string nombres,
         string apellidos,
         string correo,
         string? telefono,
         string? direccion)
     {
-        if (string.IsNullOrWhiteSpace(cedula))
-            throw new DomainException("La cédula es obligatoria.");
-
-        if (cedula.Trim().Length > LongitudMaximaCedula)
-            throw new DomainException($"La cédula no puede superar {LongitudMaximaCedula} caracteres.");
-
         if (string.IsNullOrWhiteSpace(nombres))
             throw new DomainException("Los nombres son obligatorios.");
 

@@ -30,12 +30,16 @@ public class IniciarSesionUseCase
     public async Task<IniciarSesionResponse> Ejecutar(IniciarSesionRequest request, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(request.Correo) || string.IsNullOrWhiteSpace(request.Contraseña))
-            throw new DomainException("El correo y la contraseña son obligatorios.");
+            throw new DomainException("El correo o la cédula y la contraseña son obligatorios.");
 
         var ahora = DateTime.UtcNow;
 
-        var usuario = await _usuarioRepository.ObtenerPorCorreoConDatos(request.Correo, ct)
-            ?? throw new CredencialesInvalidasException();
+        var usuario = request.Correo.Contains('@')
+            ? await _usuarioRepository.ObtenerPorCorreoConDatos(request.Correo, ct)
+            : await _usuarioRepository.ObtenerPorCedulaConDatos(Personal.NormalizarCedula(request.Correo), ct);
+
+        if (usuario is null)
+            throw new CredencialesInvalidasException();
 
         if (usuario.EstaBloqueado(ahora))
             throw new CredencialesInvalidasException();

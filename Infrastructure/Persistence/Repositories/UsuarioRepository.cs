@@ -47,6 +47,17 @@ public class UsuarioRepository : IUsuarioRepository
             .FirstOrDefaultAsync(u => u.Personal.Correo == correoNormalizado, ct);
     }
 
+    public async Task<Usuario?> ObtenerPorCedulaConDatos(string cedula, CancellationToken ct = default)
+    {
+        return await _context.Usuarios
+            .Include(u => u.Personal)
+            .Include(u => u.Roles)
+                .ThenInclude(ur => ur.Rol)
+                    .ThenInclude(r => r.PermisosRoles)
+                        .ThenInclude(rp => rp.Permiso)
+            .FirstOrDefaultAsync(u => u.Personal.Cedula == cedula, ct);
+    }
+
     public async Task<Usuario?> ObtenerPorIdConDatos(Guid id, CancellationToken ct = default)
     {
         return await _context.Usuarios
